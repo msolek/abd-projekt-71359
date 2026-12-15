@@ -1,0 +1,41 @@
+name: Kopie zapasowe i odtwarzanie
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"   # cotygodniowy test odtwarzania (poniedziałek 3:00 UTC)
+
+jobs:
+  odtwarzanie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      - name: Pobranie obrazów
+        run: docker compose --profile restore pull --quiet
+
+      - name: Testy i scenariusze awarii
+        run: ./scripts/run_all.sh
+
+      - name: Wyniki
+        if: always()
+        run: |
+          echo "## Wyniki odtwarzania" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat wyniki/podsumowanie.txt >> "$GITHUB_STEP_SUMMARY" || true
+          for f in wyniki/*_przed.txt; do echo "== $f"; cat "$f"; done >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Zapis logów
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wyniki-odtwarzania
+          path: wyniki/
+
+      - name: Sprzątanie
+        if: always()
+        run: docker compose --profile restore down -v

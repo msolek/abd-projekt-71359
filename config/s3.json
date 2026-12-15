@@ -1,0 +1,11 @@
+{
+  "identities": [
+    {
+      "name": "przychodnia_backup",
+      "credentials": [
+        { "accessKey": "przychodnia", "secretKey": "przychodnia-tajne" }
+      ],
+      "actions": ["Read", "Write", "List", "Tagging", "Admin"]
+    }
+  ]
+}

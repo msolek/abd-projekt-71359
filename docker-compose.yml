@@ -1,0 +1,135 @@
+name: przychodnia
+
+# Wspólna konfiguracja kontenerów PostgreSQL 17
+x-postgres: &postgres
+  image: postgres:17
+  environment:
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    POSTGRES_DB: przychodnia
+    POSTGRES_INITDB_ARGS: "--data-checksums"
+    TZ: Europe/Warsaw
+  # katalog archiwum WAL musi należeć do użytkownika postgres (w pg-restore jest tylko do odczytu)
+  entrypoint: ["bash", "-c", "mkdir -p /wal_archive; chown postgres:postgres /wal_archive 2>/dev/null; exec docker-entrypoint.sh \"$$@\"", "--"]
+
+services:
+  # Produkcyjna instancja bazy danych
+  pg-primary:
+    <<: *postgres
+    container_name: pg-primary
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - wal_archive:/wal_archive
+      - ./config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./config/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d przychodnia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Instancja do testowego odtwarzania (PITR) - uruchamiana tylko na potrzeby testu
+  pg-restore:
+    <<: *postgres
+    container_name: pg-restore
+    profiles: ["restore"]
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    ports:
+      - "5434:5432"
+    volumes:
+      - restore_data:/var/lib/postgresql/data
+      - wal_archive:/wal_archive:ro
+      - ./config/restore.conf:/etc/postgresql/postgresql.conf:ro
+      - ./config/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+
+  # Kontener z narzędziami kopii zapasowych (pg_dump, pg_basebackup)
+  backup:
+    image: postgres:17
+    container_name: pg-backup
+    command: ["sleep", "infinity"]
+    environment:
+      PGHOST: pg-primary
+      PGUSER: backup_user
+      PGPASSWORD: ${BACKUP_PASSWORD:-backup}
+      ADMIN_PASSWORD: ${POSTGRES_PASSWORD:-postgres}   # tylko do odtwarzania (właściciel obiektów)
+      TZ: Europe/Warsaw
+    volumes:
+      - backups:/backups
+      - wal_archive:/wal_archive
+      - restore_data:/restore
+      - pgdata:/primary_data
+      - ./scripts:/scripts:ro
+    labels:
+      ofelia.enabled: "true"
+      ofelia.job-exec.base.schedule: "0 0 2 * * *"
+      ofelia.job-exec.base.command: "/scripts/backup.sh base"
+      ofelia.job-exec.dump.schedule: "0 0 */6 * * *"
+      ofelia.job-exec.dump.command: "/scripts/backup.sh dump"
+    depends_on:
+      pg-primary:
+        condition: service_healthy
+
+  # Kopia poza serwerem (off-site) - serwer zgodny z S3 (SeaweedFS)
+  s3:
+    image: chrislusf/seaweedfs:latest
+    container_name: s3-offsite
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json"]
+    ports:
+      - "8333:8333"
+    volumes:
+      - offsite:/data
+      - ./config/s3.json:/etc/seaweedfs/s3.json:ro
+
+  # Klient rclone - synchronizacja kopii i archiwum WAL do S3
+  offsite:
+    image: rclone/rclone:latest
+    container_name: offsite
+    entrypoint: ["sleep", "infinity"]
+    environment:
+      RCLONE_CONFIG_OFFSITE_TYPE: s3
+      RCLONE_CONFIG_OFFSITE_PROVIDER: SeaweedFS
+      RCLONE_CONFIG_OFFSITE_ENDPOINT: http://s3:8333
+      RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${S3_KEY:-przychodnia}
+      RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${S3_SECRET:-przychodnia-tajne}
+      TZ: Europe/Warsaw
+    volumes:
+      - backups:/backups
+      - wal_archive:/wal_archive
+      - ./scripts:/scripts:ro
+    labels:
+      ofelia.enabled: "true"
+      ofelia.job-exec.offsite.schedule: "@every 1m"
+      ofelia.job-exec.offsite.command: "/scripts/offsite.sh push"
+    depends_on:
+      - s3
+
+  # Harmonogram zadań (cron dla kontenerów)
+  scheduler:
+    image: mcuadros/ofelia:latest
+    container_name: scheduler
+    command: ["daemon", "--docker"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - backup
+      - offsite
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: przychodnia-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@przychodnia.pl
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5051:80"
+    profiles: ["ui"]
+
+volumes:
+  pgdata:
+  wal_archive:
+  backups:
+  restore_data:
+  offsite:
