@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Pobranie repozytorium
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Pobranie obrazów
         run: docker compose --profile restore pull --quiet
@@ -59,7 +59,7 @@ jobs:
 
       - name: Zapis logów
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: wyniki-odtwarzania
           path: wyniki/
