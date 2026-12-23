@@ -1,5 +1,7 @@
 # Przychodnia (PostgreSQL 17)
 
+[Repozytorium GitHub](https://github.com/msolek/abd-projekt-71359)
+
 Projekt z przedmiotu Administracja systemami baz danych: kopie zapasowe, odtwarzanie po awarii oraz testy spójności i uprawnień.
 
 ## Uruchomienie

@@ -1,0 +1,11 @@
+pacjenci|2000|b8ee183cffedb758cfceb82e414806db
+lekarze|20|097ae80827aae8680f9cf99d8e3f2624
+wizyty|60020|e0404600681bb15e9d4aeb14ffd1d046
+recepty|27739|6b80dd7e1f3aadf900af0bb625076aa1
+audyt|25|98baf38c83aca0b7e9788bbee4c024d5
+role|12|fdffccd4e8ae5e090a09366d2ccb7931
+czlonkostwo|8|5798ee389a2beb4b3066af2b4870f8c9
+uprawnienia|510|4910f536d1a2a9abe39771fbc4909a3c
+polityki_rls|5|32ce370a5aed5526e063eded9db8a474
+wyzwalacze|15|ad11815975113354620aec29eaeafc69
+indeksy|11|46ab9d2db3f4d2bba7e09bfc36af332b

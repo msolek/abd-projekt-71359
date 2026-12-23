@@ -1,0 +1,126 @@
+
+[1;34m[06:51:19] ==> 1. Kopia fizyczna (pg_basebackup) i dalsza praca przychodni[0m
+2026-12-15 06:51:21 BASE OK /backups/base/20261215_065120 rozmiar=6.2M czas=1s start_wal=000000010000000000000006
+ruch: wizyty=60050, recepty=27741, wpisy audytu=60
+
+[1;34m[06:51:21] ==> 2. Odcisk bazy i czas tuż przed błędem[0m
+[1;32mZapisano odcisk bazy (pg-primary) -> wyniki/s2_przed.txt[0m
+Czas docelowy odtwarzania: 2026-12-15 06:51:21.947548+01 (ostatnia wizyta przed błędem: id=60058)
+
+[1;34m[06:51:24] ==> 3. AWARIA: DELETE z błędnym warunkiem (zamiast status = 'odwolana')[0m
+DELETE 5044
+   status   | count 
+------------+-------
+ odwolana   |  4497
+ zakonczona | 50509
+(2 rows)
+
+
+[1;34m[06:51:24] ==> 4. Przychodnia pracuje dalej - nowe wizyty po błędzie muszą zostać zachowane[0m
+ruch: wizyty=55011, recepty=27742, wpisy audytu=5113
+
+[1;34m[06:51:25] ==> 5. Zamknięcie bieżącego pliku WAL i archiwizacja[0m
+000000010000000000000007
+
+[1;34m[06:51:25] ==> 6. Przygotowanie instancji pg-restore z kopii fizycznej (PITR do 2026-12-15 06:51:21.947548+01)[0m
+Kopia fizyczna: /backups/base/20261215_065120/
+1. Sprawdzenie sumy kontrolnej archiwum
+base.tar.gz: OK
+2. Rozpakowanie do /restore
+3. Weryfikacja plików z manifestem kopii (pg_verifybackup)
+backup successfully verified
+4. Konfiguracja odtwarzania z archiwum WAL
+restore_command = 'cp /wal_archive/%f %p'
+recovery_target_time = '2026-12-15 06:51:21.947548+01'
+recovery_target_action = 'promote'
+Pliki WAL w archiwum: 6
+
+[1;34m[06:51:25] ==> 7. Uruchomienie pg-restore i odtwarzanie WAL[0m
+ Container pg-restore Creating 
+ Container pg-restore Created 
+ Container pg-restore Starting 
+ Container pg-restore Started 
+2026-12-15 06:51:26.385 CET [29] LOG:  restored log file "000000010000000000000006" from archive
+2026-12-15 06:51:26.404 CET [29] LOG:  starting point-in-time recovery to 2026-12-15 06:51:21.947548+01
+2026-12-15 06:51:26.415 CET [29] LOG:  restored log file "000000010000000000000007" from archive
+2026-12-15 06:51:26.425 CET [1] LOG:  database system is ready to accept read-only connections
+2026-12-15 06:51:26.433 CET [29] LOG:  recovery stopping before commit of transaction 892, time 2026-12-15 06:51:24.329068+01
+2026-12-15 06:51:26.450 CET [29] LOG:  archive recovery complete
+2026-12-15 06:51:26.460 CET [1] LOG:  database system is ready to accept connections
+[1;32mCzas odtworzenia instancji PITR: 3 s[0m
+
+[1;34m[06:51:28] ==> 8. Weryfikacja: odcisk instancji odtworzonej = odcisk sprzed błędu[0m
+[1;32mZapisano odcisk bazy (pg-restore) -> wyniki/s2_pitr.txt[0m
+OBIEKT         PRZED    PO       WYNIK
+pacjenci       2000     2000     [32mOK (md5 b8ee183c...)[0m
+lekarze        20       20       [32mOK (md5 097ae808...)[0m
+wizyty         60050    60050    [32mOK (md5 2cadd413...)[0m
+recepty        27741    27741    [32mOK (md5 3bfb25e2...)[0m
+audyt          60       60       [32mOK (md5 f3f3ffb8...)[0m
+role           12       12       [32mOK (md5 fdffccd4...)[0m
+czlonkostwo    8        8        [32mOK (md5 5798ee38...)[0m
+uprawnienia    510      510      [32mOK (md5 4910f536...)[0m
+polityki_rls   5        5        [32mOK (md5 32ce370a...)[0m
+wyzwalacze     15       15       [32mOK (md5 ad118159...)[0m
+indeksy        11       11       [32mOK (md5 46ab9d2d...)[0m
+[1;32mOdciski identyczne - dane odtworzone w 100%[0m
+                 test                  |      wynik      | status 
+---------------------------------------+-----------------+--------
+ wizyty bez pacjenta                   | 0               | OK
+ wizyty bez lekarza                    | 0               | OK
+ recepty bez wizyty                    | 0               | OK
+ klucze obce (aktywne)                 | 3               | OK
+ kolidujące terminy lekarzy            | 0               | OK
+ sekwencje >= max(id)                  | 0               | OK
+ RLS włączone (wizyty, recepty)        | 2               | OK
+ sumy kontrolne stron (data_checksums) | on              | OK
+ błędy sum kontrolnych                 | 0               | OK
+ indeksy B-drzewa (amcheck)            | 11 sprawdzonych | OK
+ uszkodzone strony tabel (amcheck)     | 0               | OK
+(11 rows)
+[1;32mTesty spójności: wszystkie OK[0m
+
+[1;34m[06:51:29] ==> 9. Naprawa produkcji: przywrócenie usuniętych wizyt z pg-restore (dblink)[0m
+INSERT 0 5044
+[1;32mCzas do pełnej naprawy (RTO): 4 s[0m
+
+[1;34m[06:51:29] ==> 10. Weryfikacja naprawy: przywrócone wiersze identyczne z instancją PITR[0m
+SELECT 5044
+ usuniete | przywrocone | md5_zgodne | nowe_po_bledzie_zachowane 
+----------+-------------+------------+---------------------------
+     5044 |        5044 | t          |                         5
+(1 row)
+
+ konflikt_id 
+-------------
+(0 rows)
+
+   status    | count 
+-------------+-------
+ odwolana    |  4498
+ zakonczona  | 50510
+ zaplanowana |  5047
+(3 rows)
+
+                 test                  |      wynik      | status 
+---------------------------------------+-----------------+--------
+ wizyty bez pacjenta                   | 0               | OK
+ wizyty bez lekarza                    | 0               | OK
+ recepty bez wizyty                    | 0               | OK
+ klucze obce (aktywne)                 | 3               | OK
+ kolidujące terminy lekarzy            | 0               | OK
+ sekwencje >= max(id)                  | 0               | OK
+ RLS włączone (wizyty, recepty)        | 2               | OK
+ sumy kontrolne stron (data_checksums) | on              | OK
+ błędy sum kontrolnych                 | 0               | OK
+ indeksy B-drzewa (amcheck)            | 11 sprawdzonych | OK
+ uszkodzone strony tabel (amcheck)     | 0               | OK
+(11 rows)
+[1;32mTesty spójności: wszystkie OK[0m
+
+[1;34m[06:51:30] ==> 11. Usunięcie instancji testowej pg-restore[0m
+ Container pg-restore Stopping 
+ Container pg-restore Stopped 
+Going to remove pg-restore
+ Container pg-restore Removing 
+ Container pg-restore Removed 

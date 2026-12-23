@@ -1,0 +1,102 @@
+
+[1;34m[06:51:17] ==> 1. Kopia logiczna z harmonogramu (pg_dump -Fc)[0m
+2026-12-15 06:51:17 DUMP OK /backups/dump/20261215_065117 rozmiar=796K czas=0s
+
+[1;34m[06:51:17] ==> 2. Odcisk bazy przed awarią[0m
+[1;32mZapisano odcisk bazy (pg-primary) -> wyniki/s1_przed.txt[0m
+
+[1;34m[06:51:17] ==> 3. AWARIA: administrator usuwa tabelę recepty[0m
+DROP TABLE
+          List of relations
+ Schema |   Name   | Type  |  Owner   
+--------+----------+-------+----------
+ public | audyt    | table | postgres
+ public | lekarze  | table | postgres
+ public | pacjenci | table | postgres
+ public | wizyty   | table | postgres
+(4 rows)
+
+ERROR:  relation "recepty" does not exist
+LINE 1: SELECT count(*) FROM recepty;
+                             ^
+
+[1;34m[06:51:18] ==> 4. Lista obiektów tabeli recepty w archiwum (/backups/dump/20261215_065117/)[0m
+227; 1259 16427 TABLE public recepty postgres
+3592; 0 0 ACL public TABLE recepty postgres
+226; 1259 16426 SEQUENCE public recepty_id_seq postgres
+3593; 0 0 SEQUENCE OWNED BY public recepty_id_seq postgres
+3594; 0 0 ACL public SEQUENCE recepty_id_seq postgres
+3368; 2604 16430 DEFAULT public recepty id postgres
+3563; 0 16427 TABLE DATA public recepty postgres
+3604; 0 0 SEQUENCE SET public recepty_id_seq postgres
+3388; 2606 16433 CONSTRAINT public recepty recepty_pkey postgres
+3389; 1259 16452 INDEX public recepty_wizyta_idx postgres
+3400; 2620 16458 TRIGGER public recepty trg_audyt_recepty postgres
+3401; 2620 16462 TRIGGER public recepty trg_sprawdz_recepte postgres
+3395; 2606 16434 FK CONSTRAINT public recepty recepty_wizyta_id_fkey postgres
+3550; 0 16427 ROW SECURITY public recepty postgres
+3555; 3256 16488 POLICY public recepty recepty_kierownik postgres
+3554; 3256 16486 POLICY public recepty recepty_lekarz postgres
+
+[1;34m[06:51:18] ==> 5. Odtworzenie tabeli z danymi, kluczami, indeksem, wyzwalaczami, RLS i uprawnieniami[0m
+[1;32mCzas odtwarzania (RTO): 0 s[0m
+
+[1;34m[06:51:18] ==> 6. Weryfikacja: odcisk po odtworzeniu[0m
+[1;32mZapisano odcisk bazy (pg-primary) -> wyniki/s1_po.txt[0m
+OBIEKT         PRZED    PO       WYNIK
+pacjenci       2000     2000     [32mOK (md5 b8ee183c...)[0m
+lekarze        20       20       [32mOK (md5 097ae808...)[0m
+wizyty         60020    60020    [32mOK (md5 e0404600...)[0m
+recepty        27739    27739    [32mOK (md5 6b80dd7e...)[0m
+audyt          25       25       [32mOK (md5 98baf38c...)[0m
+role           12       12       [32mOK (md5 fdffccd4...)[0m
+czlonkostwo    8        8        [32mOK (md5 5798ee38...)[0m
+uprawnienia    510      510      [32mOK (md5 4910f536...)[0m
+polityki_rls   5        5        [32mOK (md5 32ce370a...)[0m
+wyzwalacze     15       15       [32mOK (md5 ad118159...)[0m
+indeksy        11       11       [32mOK (md5 46ab9d2d...)[0m
+[1;32mOdciski identyczne - dane odtworzone w 100%[0m
+
+[1;34m[06:51:18] ==> 7. Weryfikacja: testy spójności i uprawnień[0m
+                 test                  |      wynik      | status 
+---------------------------------------+-----------------+--------
+ wizyty bez pacjenta                   | 0               | OK
+ wizyty bez lekarza                    | 0               | OK
+ recepty bez wizyty                    | 0               | OK
+ klucze obce (aktywne)                 | 3               | OK
+ kolidujące terminy lekarzy            | 0               | OK
+ sekwencje >= max(id)                  | 0               | OK
+ RLS włączone (wizyty, recepty)        | 2               | OK
+ sumy kontrolne stron (data_checksums) | on              | OK
+ błędy sum kontrolnych                 | 0               | OK
+ indeksy B-drzewa (amcheck)            | 11 sprawdzonych | OK
+ uszkodzone strony tabel (amcheck)     | 0               | OK
+(11 rows)
+[1;32mTesty spójności: wszystkie OK[0m
+
+[1;34m[06:51:19] ==> Testy SQL (pg-primary)[0m
+  [anna_rej] PASS rejestracja: odczyt danych kontaktowych pacjentów
+  [anna_rej] PASS rejestracja: brak dostępu do kolumny pesel
+  [anna_rej] PASS rejestracja: dodanie pacjenta i umówienie wizyty
+  [anna_rej] PASS rejestracja: brak dostępu do recept
+  [anna_rej] PASS rejestracja: brak dostępu do dziennika audytu
+  [anna_rej] PASS rejestracja: brak prawa usuwania wizyt
+  [dr_kowalski] PASS lekarz: RLS - widzi tylko swoje wizyty (3001 wizyt)
+  [dr_kowalski] PASS lekarz: odczyt pełnych danych pacjenta (PESEL)
+  [dr_kowalski] PASS lekarz: wystawienie recepty do własnej wizyty
+  [dr_kowalski] PASS lekarz: RLS blokuje receptę do cudzej wizyty
+  [dr_kowalski] PASS lekarz: brak prawa usuwania wizyt
+  [jan_kierownik] PASS kierownik: widzi wszystkie wizyty (60020)
+  [jan_kierownik] PASS kierownik: odczyt recept i dziennika audytu
+  [jan_kierownik] PASS kierownik: brak prawa modyfikacji recept
+  [jan_kierownik] PASS kierownik: ADMIN OPTION bez prawa SET ROLE rejestracja
+  [ewa_audytor] PASS audytor: odczyt dziennika audytu
+  [ewa_audytor] PASS audytor: brak dostępu do danych pacjentów
+  [ewa_audytor] PASS audytor: brak prawa usuwania wpisów audytu
+  [postgres] PASS wyzwalacz: odrzucona wizyta w przeszłości
+  [postgres] PASS wyzwalacz: odrzucona wizyta poza godzinami pracy
+  [postgres] PASS indeks unikalny: odrzucony podwójny termin lekarza
+  [postgres] PASS wyzwalacz: odrzucona recepta do odwołanej wizyty
+  [postgres] PASS audyt: zmiana zapisana ze starą i nową wartością
+  [postgres] PASS transakcja: błędna recepta cofnięta, poprawna zachowana
+[1;32mWszystkie testy zakończone powodzeniem (24)[0m

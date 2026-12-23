@@ -1,0 +1,10 @@
+PostgreSQL 17.12 (Homebrew) on aarch64-apple-darwin27.2.0, compiled by Apple clang version 21.0.0 (clang-2100.4.1.1), 64-bit
+PASS: poprawne odtworzenie i zachowanie nowych wizyt
+PASS: brak przywróconego wiersza
+PASS: zmiana treści przywróconego wiersza (także NULL)
+PASS: utrata nowej wizyty
+PASS: zmiana treści nowej wizyty
+PASS: niepełny wzorzec PITR
+PASS: brak usuniętych wizyt
+PASS: brak wzorca nowych wizyt
+Wynik: 8/8 testów asercji PITR OK

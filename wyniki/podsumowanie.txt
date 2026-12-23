@@ -1,0 +1,3 @@
+s1_usuniecie_tabeli OK
+s2_pitr OK
+s3_utrata_serwera OK
