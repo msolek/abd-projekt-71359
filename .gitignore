@@ -49,3 +49,5 @@ __pycache__/
 !/wyniki/s3_po.txt
 !/wyniki/s3_utrata_serwera.log
 !/wyniki/testy_pitr.txt
+!/wyniki/ci/
+!/wyniki/ci/**

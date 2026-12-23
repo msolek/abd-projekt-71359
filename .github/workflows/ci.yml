@@ -2,13 +2,19 @@ name: Kopie zapasowe i odtwarzanie
 
 on:
   push:
+    paths-ignore:
+      - 'wyniki/**'
+      - 'README.md'
   workflow_dispatch:
   schedule:
     - cron: "0 3 * * 1"   # cotygodniowy test odtwarzania (poniedziałek 3:00 UTC)
 
+permissions:
+  contents: read
+
 jobs:
   odtwarzanie:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Pobranie repozytorium
@@ -18,7 +24,27 @@ jobs:
         run: docker compose --profile restore pull --quiet
 
       - name: Testy i scenariusze awarii
-        run: ./scripts/run_all.sh
+        run: |
+          ./scripts/run_all.sh 2>&1 | tee "$RUNNER_TEMP/pelny-przebieg.log"
+
+      - name: Testy asercji PITR
+        run: |
+          docker run --rm -v "$PWD:/workspace:ro" -w /workspace postgres:17 \
+            bash -ec 'apt-get update -qq; apt-get install -y --no-install-recommends python3 >/dev/null; exec gosu postgres bash tests/pitr/run.sh' \
+            | tee wyniki/testy_pitr.txt
+
+      - name: Metadane i diagnostyka
+        if: always()
+        run: |
+          mkdir -p wyniki
+          if [ -f "$RUNNER_TEMP/pelny-przebieg.log" ]; then
+            cp "$RUNNER_TEMP/pelny-przebieg.log" wyniki/pelny-przebieg.log
+          fi
+          printf 'repo=%s\ncommit=%s\nrun=%s/%s/actions/runs/%s\n' \
+            "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" \
+            > wyniki/ci.txt
+          docker compose --profile restore ps --all > wyniki/kontenery.txt
+          docker compose --profile restore logs --no-color > wyniki/kontenery.log 2>&1
 
       - name: Wyniki
         if: always()
@@ -26,8 +52,10 @@ jobs:
           echo "## Wyniki odtwarzania" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat wyniki/podsumowanie.txt >> "$GITHUB_STEP_SUMMARY" || true
+          cat wyniki/testy_pitr.txt >> "$GITHUB_STEP_SUMMARY" || true
           for f in wyniki/*_przed.txt; do echo "== $f"; cat "$f"; done >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat wyniki/ci.txt >> "$GITHUB_STEP_SUMMARY"
 
       - name: Zapis logów
         if: always()
@@ -35,6 +63,7 @@ jobs:
         with:
           name: wyniki-odtwarzania
           path: wyniki/
+          if-no-files-found: error
 
       - name: Sprzątanie
         if: always()
