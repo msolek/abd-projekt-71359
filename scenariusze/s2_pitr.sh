@@ -17,12 +17,19 @@ echo "Czas docelowy odtwarzania: $T (ostatnia wizyta przed błędem: id=$M)"
 sleep 2
 
 step "3. AWARIA: DELETE z błędnym warunkiem (zamiast status = 'odwolana')"
+AWARIA_START=$SECONDS
 $DC exec -T pg-primary psql -U jan_kierownik -d przychodnia -v ON_ERROR_STOP=1 \
     -c "DELETE FROM wizyty WHERE status = 'zaplanowana';"
 psqlp -c "SELECT status, count(*) FROM wizyty GROUP BY status ORDER BY status;"
 
 step "4. Przychodnia pracuje dalej - nowe wizyty po błędzie muszą zostać zachowane"
 ./scripts/ruch.sh 5 40
+# Zachowujemy pełną zawartość nowych wizyt, nie tylko ich liczbę.
+NOWE=$(psqlp -At -v m="$M" <<'SQL'
+SELECT coalesce(jsonb_agg(to_jsonb(w) ORDER BY id), '[]'::jsonb)
+FROM wizyty w WHERE id > :m;
+SQL
+)
 
 START=$SECONDS
 step "5. Zamknięcie bieżącego pliku WAL i archiwizacja"
@@ -57,31 +64,15 @@ WHERE k.id IN (SELECT (stare->>'id')::int FROM audyt
   AND NOT EXISTS (SELECT 1 FROM wizyty w WHERE w.id = k.id)
 ON CONFLICT DO NOTHING;   -- termin zajęty po błędzie -> do ręcznego wyjaśnienia (lista niżej)
 SQL
-ok "Czas do pełnej naprawy (RTO): $((SECONDS - START)) s"
+ok "Czas naprawy bez końcowej weryfikacji: $((SECONDS - START)) s"
 
 step "10. Weryfikacja naprawy: przywrócone wiersze identyczne z instancją PITR"
-psqlp -v t="$T" -v m="$M" <<'SQL'
-CREATE TEMP TABLE usuniete AS
-SELECT (stare->>'id')::int AS id FROM audyt
-WHERE tabela = 'wizyty' AND operacja = 'DELETE' AND kiedy > :'t';
-
-SELECT (SELECT count(*) FROM usuniete) AS usuniete,
-       (SELECT count(*) FROM wizyty WHERE id IN (SELECT id FROM usuniete)) AS przywrocone,
-       (SELECT md5(string_agg(t::text, '|' ORDER BY id))
-          FROM (SELECT id, pacjent_id, lekarz_id, termin, status, opis FROM wizyty
-                WHERE id IN (SELECT id FROM usuniete)) t)
-       = (SELECT md5 FROM dblink('host=pg-restore dbname=przychodnia user=postgres password=postgres',
-            format('SELECT md5(string_agg(t::text, %L ORDER BY id)) FROM
-                      (SELECT id, pacjent_id, lekarz_id, termin, status, opis FROM wizyty
-                       WHERE id = ANY (%L)) t', '|', (SELECT array_agg(id) FROM usuniete)))
-            AS k(md5 text)) AS md5_zgodne,
-       (SELECT count(*) FROM wizyty WHERE id > :m) AS nowe_po_bledzie_zachowane;
-
--- konflikty: usunięte wizyty, których termin został w międzyczasie zajęty (oczekiwane 0)
-SELECT id AS konflikt_id FROM usuniete WHERE id NOT IN (SELECT id FROM wizyty);
-SQL
+psqlp -v t="$T" -v nowe="$NOWE" \
+    -v restore_conn='host=pg-restore dbname=przychodnia user=postgres password=postgres' \
+    < scripts/verify_pitr.sql
 psqlp -c "SELECT status, count(*) FROM wizyty GROUP BY status ORDER BY status;"
 ./scripts/verify.sh check pg-primary
+ok "RTO od błędnego DELETE do zweryfikowanej naprawy: $((SECONDS - AWARIA_START)) s"
 
 step "11. Usunięcie instancji testowej pg-restore"
 $DC --profile restore rm -sf pg-restore

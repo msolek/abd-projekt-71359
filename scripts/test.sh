@@ -20,7 +20,7 @@ step "Testy SQL ($SVC)"
 fail=0
 run anna_rej      tests/rejestracja.sql       || fail=1
 run dr_kowalski   tests/lekarz.sql            || fail=1
-run jan_kierownik tests/kierownik_audytor.sql || fail=1
+run jan_kierownik tests/kierownik.sql       || fail=1
 run ewa_audytor   tests/audytor.sql           || fail=1
 run postgres      tests/logika.sql            || fail=1
 

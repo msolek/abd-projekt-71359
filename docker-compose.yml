@@ -111,6 +111,8 @@ services:
     image: mcuadros/ofelia:latest
     container_name: scheduler
     command: ["daemon", "--docker"]
+    environment:
+      TZ: UTC
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     depends_on:

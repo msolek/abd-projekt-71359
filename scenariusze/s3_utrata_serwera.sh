@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Scenariusz 3: całkowita utrata serwera bazy danych - usunięcie kontenera oraz wolumenów
-# z danymi, archiwum WAL i lokalnymi kopiami. Zostaje tylko kopia poza serwerem (S3).
-# Odtworzenie: pobranie kopii fizycznej i WAL z S3, odtworzenie do ostatniej transakcji.
+# z danymi, archiwum WAL i lokalnymi kopiami. Zostaje tylko magazyn S3.
+# SeaweedFS na tym samym hoście symuluje magazyn poza serwerem bazy.
+# Odtworzenie obejmuje transakcje zapisane w WAL wysłanym do S3 przed awarią.
 source "$(dirname "$0")/../scripts/lib.sh"
 mkdir -p wyniki
 
-step "1. Stan przed awarią: praca przychodni i synchronizacja z S3 (co minutę z harmonogramu)"
+step "1. Stan przed awarią: praca przychodni i ręczna synchronizacja z S3"
 ./scripts/ruch.sh 25
 switch_and_archive
 $DC exec -T offsite /scripts/offsite.sh push
@@ -15,6 +16,7 @@ step "2. Odcisk bazy przed awarią"
 
 step "3. AWARIA: utrata serwera (kontenery i wolumeny pgdata, wal_archive, backups)"
 $DC --profile restore rm -sf pg-restore >/dev/null 2>&1 || true
+AWARIA_START=$SECONDS
 $DC stop scheduler backup offsite pg-primary
 $DC rm -f scheduler backup offsite pg-primary
 docker volume rm przychodnia_pgdata przychodnia_wal_archive przychodnia_backups
@@ -35,7 +37,9 @@ $DC up -d --no-deps pg-primary
 wait_ready pg-primary
 $DC logs pg-primary 2>&1 | grep -E 'starting archive recovery|restored log file|redo done|selected new timeline|archive recovery complete|ready to accept' | sed 's/^pg-primary *| //' | tail -8
 psqlp -q -c "ALTER SYSTEM RESET restore_command;" -c "SELECT pg_reload_conf();" >/dev/null
-ok "Czas odtworzenia serwera (RTO): $((SECONDS - START)) s"
+GOTOWOSC=$SECONDS
+ok "Czas procedury odtwarzania po usunięciu zasobów: $((GOTOWOSC - START)) s"
+ok "RTO od początku awarii do gotowości bazy: $((GOTOWOSC - AWARIA_START)) s"
 
 step "7. Weryfikacja: odcisk po odtworzeniu = odcisk sprzed awarii"
 ./scripts/verify.sh fingerprint pg-primary wyniki/s3_po.txt
@@ -44,6 +48,7 @@ step "7. Weryfikacja: odcisk po odtworzeniu = odcisk sprzed awarii"
 
 step "8. Weryfikacja: role, uprawnienia i logika (testy SQL)"
 ./scripts/test.sh
+ok "Czas od początku awarii do zakończenia weryfikacji: $((SECONDS - AWARIA_START)) s"
 
 step "9. Nowa oś czasu i pierwsza kopia fizyczna po odtworzeniu"
 psqlp -c "SELECT timeline_id AS os_czasu, pg_walfile_name(pg_current_wal_lsn()) AS biezacy_wal FROM pg_control_checkpoint();"

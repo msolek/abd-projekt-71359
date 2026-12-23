@@ -1,8 +1,51 @@
-wyniki/
+# Dokumentacja i szablon pozostają lokalne.
+/docs/
+/latex-template/
+
+# Wyniki są lokalne poza wybranymi dowodami wymienionymi poniżej.
+/wyniki/*
+
+# Sekrety i lokalna konfiguracja.
 .env
+.env.*
+!.env.example
 .DS_Store
-docs/*.aux
-docs/*.log
-docs/*.out
-docs/*.toc
-docs/*.pdf
+
+# Logi i pliki tymczasowe.
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+
+# Pliki pomocnicze LaTeX.
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# Pamięć podręczna narzędzi Python.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Wybrane dowody wykonania i weryfikacji odtwarzania.
+!/wyniki/podsumowanie.txt
+!/wyniki/s1_przed.txt
+!/wyniki/s1_po.txt
+!/wyniki/s1_usuniecie_tabeli.log
+!/wyniki/s2_przed.txt
+!/wyniki/s2_pitr.txt
+!/wyniki/s2_pitr.log
+!/wyniki/s3_przed.txt
+!/wyniki/s3_po.txt
+!/wyniki/s3_utrata_serwera.log
+!/wyniki/testy_pitr.txt

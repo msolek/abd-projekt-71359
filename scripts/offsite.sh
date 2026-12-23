@@ -1,5 +1,6 @@
 #!/bin/sh
-# Kopia poza serwerem (reguła 3-2-1) - uruchamiany w kontenerze "offsite" (rclone + S3).
+# Magazyn S3 - uruchamiany w kontenerze "offsite" (rclone + S3).
+# SeaweedFS na tym samym hoście to symulacja off-site, nie pełna reguła 3-2-1.
 #   offsite.sh push  - wysłanie kopii i archiwum WAL do S3 (co minutę z harmonogramu)
 #   offsite.sh pull  - pobranie wszystkiego z S3 na nowy serwer (po awarii)
 #   offsite.sh list  - zawartość zasobnika
