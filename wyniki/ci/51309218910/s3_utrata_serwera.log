@@ -1,0 +1,170 @@
+
+[1;34m[10:27:20] ==> 1. Stan przed awarią: praca przychodni i ręczna synchronizacja z S3[0m
+ruch: wizyty=60080, recepty=27744, wpisy audytu=10189
+000000010000000000000008
+2026-12-23 11:27:22 OFFSITE push OK wal=7 plików
+
+[1;34m[10:27:22] ==> 2. Odcisk bazy przed awarią[0m
+[1;32mZapisano odcisk bazy (pg-primary) -> wyniki/s3_przed.txt[0m
+
+[1;34m[10:27:23] ==> 3. AWARIA: utrata serwera (kontenery i wolumeny pgdata, wal_archive, backups)[0m
+ Container scheduler  Stopping
+ Container scheduler  Stopped
+ Container offsite  Stopping
+ Container pg-backup  Stopping
+ Container pg-backup  Stopped
+ Container pg-primary  Stopping
+ Container offsite  Stopped
+ Container pg-primary  Stopped
+Going to remove scheduler, pg-backup, offsite, pg-primary
+ Container pg-primary  Removing
+ Container scheduler  Removing
+ Container pg-backup  Removing
+ Container offsite  Removing
+ Container pg-backup  Removed
+ Container pg-primary  Removed
+ Container offsite  Removed
+ Container scheduler  Removed
+przychodnia_pgdata
+przychodnia_wal_archive
+przychodnia_backups
+DRIVER    VOLUME NAME
+local     przychodnia_offsite
+local     przychodnia_restore_data
+NAME         STATUS
+s3-offsite   Up 39 seconds
+
+[1;34m[10:27:34] ==> 4. Nowy serwer: puste wolumeny i pobranie kopii z S3[0m
+ Volume "przychodnia_pgdata"  Creating
+ Volume "przychodnia_pgdata"  Created
+ Volume "przychodnia_wal_archive"  Creating
+ Volume "przychodnia_wal_archive"  Created
+ Volume "przychodnia_backups"  Creating
+ Volume "przychodnia_backups"  Created
+ Container offsite  Creating
+ Container pg-backup  Creating
+ Container pg-backup  Created
+ Container offsite  Created
+ Container offsite  Starting
+ Container pg-backup  Starting
+ Container offsite  Started
+ Container pg-backup  Started
+2026-12-23 11:27:34 OFFSITE pull OK
+== Kopie fizyczne (pg_basebackup)
+-rw-r--r-- 1 root root 6.2M Dec 23 11:27 /backups/base/20261223_112702/base.tar.gz
+-rw-r--r-- 1 root root 6.2M Dec 23 11:27 /backups/base/20261223_112709/base.tar.gz
+== Kopie logiczne (pg_dump)
+-rw-r--r-- 1 root root 773K Dec 23 11:27 /backups/dump/20261223_112706/przychodnia.dump
+== Archiwum WAL: 7 plików, 81M
+
+[1;34m[10:27:34] ==> 5. Przygotowanie katalogu danych z kopii fizycznej (odtwarzanie do końca archiwum WAL)[0m
+Kopia fizyczna: /backups/base/20261223_112709/
+1. Sprawdzenie sumy kontrolnej archiwum
+base.tar.gz: OK
+2. Rozpakowanie do /primary_data
+3. Weryfikacja plików z manifestem kopii (pg_verifybackup)
+backup successfully verified
+4. Konfiguracja odtwarzania z archiwum WAL
+restore_command = 'cp /wal_archive/%f %p'
+Pliki WAL w archiwum: 7
+
+[1;34m[10:27:35] ==> 6. Uruchomienie bazy i odtwarzanie WAL[0m
+ Container pg-primary  Creating
+ Container pg-primary  Created
+ Container pg-primary  Starting
+ Container pg-primary  Started
+2026-12-23 11:27:35.983 CET [31] @ LOG:  restored log file "000000010000000000000007" from archive
+2026-12-23 11:27:35.989 CET [1] @ LOG:  database system is ready to accept read-only connections
+2026-12-23 11:27:36.012 CET [31] @ LOG:  restored log file "000000010000000000000008" from archive
+2026-12-23 11:27:36.046 CET [31] @ LOG:  redo done at 0/84DAAB0 system usage: CPU: user: 0.03 s, system: 0.00 s, elapsed: 0.07 s
+2026-12-23 11:27:36.053 CET [31] @ LOG:  restored log file "000000010000000000000008" from archive
+2026-12-23 11:27:36.065 CET [31] @ LOG:  selected new timeline ID: 2
+2026-12-23 11:27:36.078 CET [31] @ LOG:  archive recovery complete
+2026-12-23 11:27:36.095 CET [1] @ LOG:  database system is ready to accept connections
+[1;32mCzas procedury odtwarzania po usunięciu zasobów: 2 s[0m
+[1;32mRTO od początku awarii do gotowości bazy: 13 s[0m
+
+[1;34m[10:27:36] ==> 7. Weryfikacja: odcisk po odtworzeniu = odcisk sprzed awarii[0m
+[1;32mZapisano odcisk bazy (pg-primary) -> wyniki/s3_po.txt[0m
+OBIEKT         PRZED    PO       WYNIK
+pacjenci       2000     2000     [32mOK (md5 7a681e74...)[0m
+lekarze        20       20       [32mOK (md5 097ae808...)[0m
+wizyty         60080    60080    [32mOK (md5 dfa37283...)[0m
+recepty        27744    27744    [32mOK (md5 0d0a5889...)[0m
+audyt          10189    10189    [32mOK (md5 61a544ed...)[0m
+role           12       12       [32mOK (md5 fdffccd4...)[0m
+czlonkostwo    8        8        [32mOK (md5 5798ee38...)[0m
+uprawnienia    510      510      [32mOK (md5 4910f536...)[0m
+polityki_rls   5        5        [32mOK (md5 32ce370a...)[0m
+wyzwalacze     15       15       [32mOK (md5 ad118159...)[0m
+indeksy        11       11       [32mOK (md5 46ab9d2d...)[0m
+[1;32mOdciski identyczne - dane odtworzone w 100%[0m
+                 test                  |      wynik      | status 
+---------------------------------------+-----------------+--------
+ wizyty bez pacjenta                   | 0               | OK
+ wizyty bez lekarza                    | 0               | OK
+ recepty bez wizyty                    | 0               | OK
+ klucze obce (aktywne)                 | 3               | OK
+ kolidujące terminy lekarzy            | 0               | OK
+ sekwencje >= max(id)                  | 0               | OK
+ RLS włączone (wizyty, recepty)        | 2               | OK
+ sumy kontrolne stron (data_checksums) | on              | OK
+ błędy sum kontrolnych                 | 0               | OK
+ indeksy B-drzewa (amcheck)            | 11 sprawdzonych | OK
+ uszkodzone strony tabel (amcheck)     | 0               | OK
+(11 rows)
+[1;32mTesty spójności: wszystkie OK[0m
+
+[1;34m[10:27:37] ==> 8. Weryfikacja: role, uprawnienia i logika (testy SQL)[0m
+
+[1;34m[10:27:37] ==> Testy SQL (pg-primary)[0m
+  [anna_rej] PASS rejestracja: odczyt danych kontaktowych pacjentów
+  [anna_rej] PASS rejestracja: brak dostępu do kolumny pesel
+  [anna_rej] PASS rejestracja: dodanie pacjenta i umówienie wizyty
+  [anna_rej] PASS rejestracja: brak dostępu do recept
+  [anna_rej] PASS rejestracja: brak dostępu do dziennika audytu
+  [anna_rej] PASS rejestracja: brak prawa usuwania wizyt
+  [dr_kowalski] PASS lekarz: RLS - widzi tylko swoje wizyty (3005 wizyt)
+  [dr_kowalski] PASS lekarz: odczyt pełnych danych pacjenta (PESEL)
+  [dr_kowalski] PASS lekarz: wystawienie recepty do własnej wizyty
+  [dr_kowalski] PASS lekarz: RLS blokuje receptę do cudzej wizyty
+  [dr_kowalski] PASS lekarz: brak prawa usuwania wizyt
+  [jan_kierownik] PASS kierownik: widzi wszystkie wizyty (60080)
+  [jan_kierownik] PASS kierownik: odczyt recept i dziennika audytu
+  [jan_kierownik] PASS kierownik: brak prawa modyfikacji recept
+  [jan_kierownik] PASS kierownik: ADMIN OPTION bez prawa SET ROLE rejestracja
+  [ewa_audytor] PASS audytor: odczyt dziennika audytu
+  [ewa_audytor] PASS audytor: brak dostępu do danych pacjentów
+  [ewa_audytor] PASS audytor: brak prawa usuwania wpisów audytu
+  [postgres] PASS wyzwalacz: odrzucona wizyta w przeszłości
+  [postgres] PASS wyzwalacz: odrzucona wizyta poza godzinami pracy
+  [postgres] PASS indeks unikalny: odrzucony podwójny termin lekarza
+  [postgres] PASS wyzwalacz: odrzucona recepta do odwołanej wizyty
+  [postgres] PASS audyt: zmiana zapisana ze starą i nową wartością
+  [postgres] PASS transakcja: błędna recepta cofnięta, poprawna zachowana
+[1;32mWszystkie testy zakończone powodzeniem (24)[0m
+[1;32mCzas od początku awarii do zakończenia weryfikacji: 15 s[0m
+
+[1;34m[10:27:38] ==> 9. Nowa oś czasu i pierwsza kopia fizyczna po odtworzeniu[0m
+ os_czasu |       biezacy_wal        
+----------+--------------------------
+        2 | 000000020000000000000009
+(1 row)
+
+ Container s3-offsite  Running
+ Container pg-primary  Running
+ Container pg-backup  Running
+ Container offsite  Running
+ Container scheduler  Creating
+ Container scheduler  Created
+ Container pg-primary  Waiting
+ Container pg-primary  Healthy
+ Container scheduler  Starting
+ Container scheduler  Started
+2026-12-23 11:27:42 BASE OK /backups/base/20261223_112741 rozmiar=6.6M czas=1s start_wal=00000002000000000000000A
+00000002000000000000000B
+ archived_count |    last_archived_wal     | failed_count 
+----------------+--------------------------+--------------
+              5 | 00000002000000000000000B |            0
+(1 row)
+

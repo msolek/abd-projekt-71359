@@ -1,0 +1,16 @@
+[
+  {
+    "file": "ci-podsumowanie.png",
+    "source_url": "https://github.com/msolek/abd-projekt-71359/actions/runs/51309218910?check_suite_focus=true",
+    "captured_at": "2026-12-23T10:28:37.034774+00:00",
+    "method": "Playwright Chromium, rzeczywista publiczna strona GitHub, bez modyfikacji treści",
+    "sha256": "3cc26aad8771d81dda68aabda191652edf6b476b61b7516ae4182b9f59615744"
+  },
+  {
+    "file": "ci-kroki.png",
+    "source_url": "https://github.com/msolek/abd-projekt-71359/actions/runs/51309218910/job/158503720552",
+    "captured_at": "2026-12-23T10:28:48.581589+00:00",
+    "method": "Playwright Chromium, rzeczywista publiczna strona GitHub, bez modyfikacji treści",
+    "sha256": "904ba58d0b086f4a8d88cd38011ad047bedc00dbed790303c3b60a3de8756e2a"
+  }
+]

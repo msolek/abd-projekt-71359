@@ -1,0 +1,6 @@
+NAME         IMAGE                        COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+offsite      rclone/rclone:latest         "sleep infinity"         offsite      18 seconds ago   Up 17 seconds             
+pg-backup    postgres:17                  "docker-entrypoint.s…"   backup       18 seconds ago   Up 17 seconds             5432/tcp
+pg-primary   postgres:17                  "bash -c 'mkdir -p /…"   pg-primary   17 seconds ago   Up 16 seconds (healthy)   0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+s3-offsite   chrislusf/seaweedfs:latest   "/entrypoint.sh serv…"   s3           58 seconds ago   Up 57 seconds             7333/tcp, 8080/tcp, 8888/tcp, 9333/tcp, 18080/tcp, 18888/tcp, 19333/tcp, 0.0.0.0:8333->8333/tcp, [::]:8333->8333/tcp
+scheduler    mcuadros/ofelia:latest       "/usr/bin/ofelia dae…"   scheduler    14 seconds ago   Up 11 seconds             

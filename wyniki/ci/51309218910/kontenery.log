@@ -1,0 +1,263 @@
+s3-offsite  | I1223 10:26:54.844743 fips140_mode.go:128 WEED_FIPS_MODE_DEFAULT is "on", matching GODEBUG fips140=on
+s3-offsite  | I1223 10:26:54.845726 hugepage_linux.go:103 transparent huge pages: enabled=madvise defrag=madvise khugepaged.max_ptes_none=511 go_heap_thp=false; see https://go.dev/doc/gc-guide#Linux_transparent_huge_pages
+s3-offsite  | I1223 10:26:54.846406 s3.go:202 message queue broker beside the S3 gateway is off: grpc.msg_broker TLS is not configured; -mq.broker=true runs it without TLS
+s3-offsite  | I1223 10:26:54.846472 master.go:514 current: 172.18.0.3:9333 peers:
+s3-offsite  | I1223 10:26:54.846554 file_util.go:29 Folder /data Permission: -rwxr-xr-x
+s3-offsite  | I1223 10:26:54.847074 master.go:514 current: 172.18.0.3:9333 peers:
+s3-offsite  | I1223 10:26:54.847085 file_util.go:29 Folder /data Permission: -rwxr-xr-x
+s3-offsite  | I1223 10:26:54.847323 master_server.go:243 Volume Size Limit is 1024 MB
+s3-offsite  | I1223 10:26:54.847409 collector.go:84 Reporting anonymous cluster statistics to https://telemetry.seaweedfs.com/api/collect every 24h0m0s once 10 GiB are stored, use -telemetry=false to opt out
+s3-offsite  | I1223 10:26:54.847718 master.go:238 Start Seaweed Master 30GB 4.59 60e76eee9 at 172.18.0.3:9333
+s3-offsite  | I1223 10:26:54.848493 raft_server.go:181 Starting RaftServer with 172.18.0.3:9333
+s3-offsite  | I1223 10:26:54.848509 volume_grpc_client_to_master.go:264 checkWithMaster 172.18.0.3:9333: get master 172.18.0.3:9333 configuration: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 172.18.0.3:0->172.18.0.3:19333: connect: connection refused"
+s3-offsite  | I1223 10:26:54.849595 raft_server.go:268 current cluster leader: 
+s3-offsite  | I1223 10:26:54.849642 master_server.go:414 [172.18.0.3:9333.19333]  - is the leader.
+s3-offsite  | I1223 10:26:54.849943 master.go:320 Start Seaweed Master 30GB 4.59 60e76eee9 grpc server at 172.18.0.3:19333
+s3-offsite  | I1223 10:26:54.850216 grpc_client_server.go:174 gRPC also listening on Unix socket /tmp/seaweedfs-master-grpc-19333.sock
+s3-offsite  | I1223 10:26:54.850490 master.go:341 bootstrap check in 1.648430992s (peer index 0 of 1)
+s3-offsite  | I1223 10:26:54.851488 masterclient.go:678 .master masterClient failed to receive from 172.18.0.3:9333: rpc error: code = Unknown desc = raft.Server: Not current leader
+s3-offsite  | I1223 10:26:55.847865 filer.go:500 Initialized credential manager: filer_etc
+s3-offsite  | W1223 10:26:55.848757 filer_server.go:321 skipping default store dir in /data/filerldb2
+s3-offsite  | I1223 10:26:55.849074 filer_server.go:327 max_file_name_length 255
+s3-offsite  | I1223 10:26:55.852213 masterclient.go:1088 .master masterClient reconnection attempt #1
+s3-offsite  | I1223 10:26:55.854735 masterclient.go:678 .master masterClient failed to receive from 172.18.0.3:9333: rpc error: code = Unknown desc = raft.Server: Not current leader
+s3-offsite  | I1223 10:26:55.856651 filer.go:207 system metadata logs will be stored in collection "_meta"
+s3-offsite  | I1223 10:26:55.857731 leveldb2_store.go:94 filer store leveldb2 dir: /data/filerldb2
+s3-offsite  | I1223 10:26:55.857768 file_util.go:29 Folder /data/filerldb2 Permission: -rwxr-xr-x
+scheduler   | 2026-12-23T10:27:42.174Z [32m scheduler.go:44 ▶ NOTICE[0m New job registered "base" - "/scripts/backup.sh base" - "0 0 2 * * *"
+scheduler   | 2026-12-23T10:27:42.174Z [32m scheduler.go:44 ▶ NOTICE[0m New job registered "dump" - "/scripts/backup.sh dump" - "0 0 */6 * * *"
+scheduler   | 2026-12-23T10:27:42.174Z [32m scheduler.go:44 ▶ NOTICE[0m New job registered "offsite" - "/scripts/offsite.sh push" - "@every 1m"
+scheduler   | 2026-12-23T10:27:42.174Z [36m scheduler.go:55 ▶ DEBUG[0m Starting scheduler with 3 jobs
+pg-primary  | 
+s3-offsite  | I1223 10:26:55.872915 filer.go:521 create filer.store.id to 325956509
+s3-offsite  | I1223 10:26:55.873017 configuration.go:29 configured filer store to leveldb2
+pg-primary  | PostgreSQL Database directory appears to contain a database; Skipping initialization
+pg-primary  | 
+pg-primary  | 2026-12-23 11:27:35.922 CET [1] @ LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+pg-primary  | 2026-12-23 11:27:35.922 CET [1] @ LOG:  listening on IPv4 address "0.0.0.0", port 5432
+pg-primary  | 2026-12-23 11:27:35.922 CET [1] @ LOG:  listening on IPv6 address "::", port 5432
+pg-primary  | 2026-12-23 11:27:35.923 CET [1] @ LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+pg-primary  | 2026-12-23 11:27:35.926 CET [31] @ LOG:  database system was interrupted; last known up at 2026-12-23 11:27:09 CET
+pg-primary  | cp: cannot stat '/wal_archive/00000002.history': No such file or directory
+pg-primary  | 2026-12-23 11:27:35.952 CET [31] @ LOG:  starting backup recovery with redo LSN 0/6000028, checkpoint LSN 0/6000080, on timeline ID 1
+s3-offsite  | I1223 10:26:55.873192 filer_server_tus_session.go:637 TUS session cleanup started with interval 1h0m0s
+s3-offsite  | I1223 10:26:55.873885 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:26:55.873908 filer_server.go:446 172.18.0.3:8888 bootstrap from peers []
+s3-offsite  | I1223 10:26:55.873941 filer.go:355 172.18.0.3:8888 aggregate from peers []
+pg-primary  | 2026-12-23 11:27:35.961 CET [31] @ LOG:  restored log file "000000010000000000000006" from archive
+pg-primary  | 2026-12-23 11:27:35.969 CET [31] @ LOG:  starting archive recovery
+pg-primary  | 2026-12-23 11:27:35.971 CET [31] @ LOG:  redo starts at 0/6000028
+pg-primary  | 2026-12-23 11:27:35.983 CET [31] @ LOG:  restored log file "000000010000000000000007" from archive
+pg-primary  | 2026-12-23 11:27:35.989 CET [31] @ LOG:  completed backup recovery with redo LSN 0/6000028 and end LSN 0/6000120
+pg-primary  | 2026-12-23 11:27:35.989 CET [31] @ LOG:  consistent recovery state reached at 0/6000120
+pg-primary  | 2026-12-23 11:27:35.989 CET [1] @ LOG:  database system is ready to accept read-only connections
+pg-primary  | 2026-12-23 11:27:36.012 CET [31] @ LOG:  restored log file "000000010000000000000008" from archive
+pg-primary  | cp: cannot stat '/wal_archive/000000010000000000000009': No such file or directory
+pg-primary  | cp: cannot stat '/wal_archive/000000010000000000000009': No such file or directory
+s3-offsite  | I1223 10:26:55.877799 filer_notification_webhooks.go:106 apply 0 webhook targets from /etc/seaweedfs/notification_webhooks.json
+s3-offsite  | I1223 10:26:55.877854 filer.go:586 Start Seaweed Filer 30GB 4.59 60e76eee9 at 172.18.0.3:8888
+s3-offsite  | I1223 10:26:55.877859 meta_aggregator.go:708 loopSubscribeToOneFiler read 172.18.0.3:8888 start from 2026-12-23 10:25:55.873897103 +0000 UTC 1798021555873897103
+s3-offsite  | W1223 10:26:55.878302 filer.go:623 IAM gRPC service on filer is UNAUTHENTICATED: anyone who can reach this port can create users and policies, and its OIDC provider and role RPCs are refused; set jwt.filer_signing.key in security.toml to require an admin Bearer token
+s3-offsite  | I1223 10:26:55.878690 grpc_client_server.go:174 gRPC also listening on Unix socket /tmp/seaweedfs-filer-grpc-18888.sock
+s3-offsite  | I1223 10:26:55.879255 meta_aggregator.go:911 subscribing remote 172.18.0.3:8888 meta change: 2026-12-23 10:25:55.873897103 +0000 UTC, clientId:1293348138
+s3-offsite  | I1223 10:26:55.879352 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:26:55.879771 filer_grpc_server_sub_meta.go:1894 + local listener filer:172.18.0.3:8888.18888@@ clientId -1293348138 clientEpoch 1
+s3-offsite  | I1223 10:26:55.879789 filer_grpc_server_sub_meta.go:1285  + filer:172.18.0.3:8888.18888@@ local subscribe / from {Time:2026-12-23 10:25:55.873897103 +0000 UTC Offset:-7 IsOffsetBased:false} clientId:-1293348138
+s3-offsite  | I1223 10:26:56.499387 masterclient.go:1121 No existing leader found!
+s3-offsite  | I1223 10:26:56.499410 raft_server.go:348 Initializing new cluster
+s3-offsite  | I1223 10:26:56.499451 master_server.go:378 leader change event:  => 172.18.0.3:9333.19333
+s3-offsite  | I1223 10:26:56.499478 master_server.go:381 [172.18.0.3:9333.19333] 172.18.0.3:9333.19333 becomes leader.
+s3-offsite  | I1223 10:26:56.501476 cluster_commands.go:61 TopologyId generated and applied on leader: a84e2c80-1665-49ab-8eae-bea987b7c489
+s3-offsite  | I1223 10:26:56.502223 raft_common.go:69 TopologyId generated: a84e2c80-1665-49ab-8eae-bea987b7c489
+s3-offsite  | I1223 10:26:56.502287 topology.go:2120 cluster StartedAt: 2026-12-23T10:26:56Z
+s3-offsite  | I1223 10:26:56.504084 master_server.go:488 snapshot taken to persist TopologyId a84e2c80-1665-49ab-8eae-bea987b7c489
+s3-offsite  | I1223 10:26:56.641111 volume_grpc_client_to_master.go:273 Volume server start with seed master nodes: [172.18.0.3:9333]
+s3-offsite  | I1223 10:26:56.641665 volume_grpc_client_to_master.go:469 Heartbeat to: 172.18.0.3:9333
+s3-offsite  | I1223 10:26:56.641686 grpc_client_server.go:174 gRPC also listening on Unix socket /tmp/seaweedfs-volume-grpc-18080.sock
+s3-offsite  | I1223 10:26:56.641709 volume.go:711 Start Seaweed volume server 30GB 4.59 60e76eee9 at 172.18.0.3:8080
+s3-offsite  | I1223 10:26:56.642037 node.go:567 topo adds child DefaultDataCenter
+s3-offsite  | I1223 10:26:56.642064 node.go:567 topo:DefaultDataCenter adds child DefaultRack
+s3-offsite  | I1223 10:26:56.642077 node.go:567 topo:DefaultDataCenter:DefaultRack adds child 172.18.0.3:8080
+s3-offsite  | I1223 10:26:56.642087 node.go:567 topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080 adds child 
+s3-offsite  | I1223 10:26:56.642109 master_grpc_server.go:85 found new uuid:172.18.0.3:8080 [bf73ef16-7742-4f00-a11a-4cf6d75b949a]
+s3-offsite  | I1223 10:26:56.642120 master_grpc_server.go:464 added volume server 1: 172.18.0.3:8080 (id=172.18.0.3:8080, ip=172.18.0.3:8080) [bf73ef16-7742-4f00-a11a-4cf6d75b949a]
+s3-offsite  | I1223 10:26:56.848062 s3.go:408 S3 read filer buckets dir: /buckets
+s3-offsite  | I1223 10:26:56.848084 s3.go:409 S3 read filer maxMB: 4
+s3-offsite  | I1223 10:26:56.848091 s3.go:411 S3 read master addresses for discovery: [172.18.0.3:9333]
+s3-offsite  | I1223 10:26:56.848100 s3.go:419 connected to filers [172.18.0.3:8888]
+s3-offsite  | I1223 10:26:56.848118 s3.go:443 Starting S3 API Server with standard IAM
+s3-offsite  | I1223 10:26:56.850643 filer_client.go:216 FilerClient: started filer discovery for group '' (refresh interval: 5m0s)
+s3-offsite  | W1223 10:26:56.850698 key_manager.go:578 SSE-S3 KeyManager: neither s3.sse.kek.passphrase nor WEED_S3_SSE_KEK_PASSPHRASE is set; the KEK will be stored on the filer in plaintext. Set one to enable encrypted-at-rest KEK storage.
+s3-offsite  | I1223 10:26:56.850973 key_manager.go:300 SSE-S3 KeyManager: No KEK configured. SSE-S3 encryption is disabled. Set s3.sse.kek or s3.sse.key in security.toml to enable it.
+s3-offsite  | I1223 10:26:56.851304 master_grpc_server.go:1047 + client .s3@172.18.0.3:18333
+s3-offsite  | I1223 10:26:56.851568 masterclient.go:741 + s3@172.18.0.3:18333 noticed .s3 172.18.0.3:18333
+s3-offsite  | I1223 10:26:56.852516 s3api_server.go:1562 Using the STS signing key stored on the filer at /etc/iam/sts_signing_key
+s3-offsite  | I1223 10:26:56.855813 filer_grpc_server_sub_meta.go:1894 + local listener s3@@ clientId -169990629 clientEpoch 2
+s3-offsite  | I1223 10:26:56.855834 filer_grpc_server_sub_meta.go:1285  + s3@@ local subscribe /etc/ from {Time:2026-12-23 10:26:56.848430616 +0000 UTC Offset:-7 IsOffsetBased:false} clientId:-169990629
+s3-offsite  | I1223 10:26:56.856172 s3api_bucket_owner_index.go:277 bucket owner index ready
+s3-offsite  | I1223 10:26:56.856653 masterclient.go:1088 .master masterClient reconnection attempt #2
+s3-offsite  | I1223 10:26:56.856830 s3.go:926 Start Iceberg REST Catalog Server at http://172.18.0.3:8181
+s3-offsite  | E1223 10:26:56.857012 s3.go:939 Iceberg REST Catalog Server Fail to serve: open : no such file or directory
+s3-offsite  | I1223 10:26:56.857196 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:26:56.857308 master_grpc_server.go:1047 + client .master@172.18.0.3:9333.19333
+s3-offsite  | I1223 10:26:56.857462 masterclient.go:741 + s3@172.18.0.3:18333 noticed .master 172.18.0.3:9333.19333
+s3-offsite  | I1223 10:26:56.857473 masterclient.go:741 + master@172.18.0.3:9333 noticed .master 172.18.0.3:9333.19333
+s3-offsite  | I1223 10:26:56.857919 s3.go:1001 Start Lance Namespace Server at http://172.18.0.3:9101
+s3-offsite  | E1223 10:26:56.858078 s3.go:1013 Lance Namespace Server Fail to serve: open : no such file or directory
+s3-offsite  | I1223 10:26:56.858803 grpc_client_server.go:174 gRPC also listening on Unix socket /tmp/seaweedfs-s3-grpc-18333.sock
+s3-offsite  | I1223 10:26:56.858835 s3.go:644 Start Seaweed S3 API Server 30GB 4.59 60e76eee9 at http port 8333
+s3-offsite  | I1223 10:26:56.880010 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:26:57.881457 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:26:58.882529 master_client.go:27 the cluster has 0 filers
+pg-primary  | 2026-12-23 11:27:36.046 CET [31] @ LOG:  redo done at 0/84DAAB0 system usage: CPU: user: 0.03 s, system: 0.00 s, elapsed: 0.07 s
+pg-primary  | 2026-12-23 11:27:36.046 CET [31] @ LOG:  last completed transaction was at log time 2026-12-23 11:27:20.580351+01
+pg-primary  | 2026-12-23 11:27:36.049 CET [52] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:36.050 CET [52] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:36.050 CET [52] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=pg_isready
+pg-primary  | 2026-12-23 11:27:36.053 CET [31] @ LOG:  restored log file "000000010000000000000008" from archive
+pg-primary  | 2026-12-23 11:27:36.054 CET [52] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.005 user=postgres database=przychodnia host=[local]
+pg-primary  | cp: cannot stat '/wal_archive/00000002.history': No such file or directory
+pg-primary  | 2026-12-23 11:27:36.065 CET [31] @ LOG:  selected new timeline ID: 2
+pg-primary  | cp: cannot stat '/wal_archive/00000001.history': No such file or directory
+pg-primary  | 2026-12-23 11:27:36.078 CET [31] @ LOG:  archive recovery complete
+pg-primary  | 2026-12-23 11:27:36.079 CET [29] @ LOG:  checkpoint starting: end-of-recovery immediate wait
+pg-primary  | 2026-12-23 11:27:36.090 CET [29] @ LOG:  checkpoint complete: wrote 835 buffers (2.5%); 0 WAL file(s) added, 0 removed, 3 recycled; write=0.008 s, sync=0.001 s, total=0.012 s; sync files=45, longest=0.001 s, average=0.001 s; distance=49152 kB, estimate=49152 kB; lsn=0/9000028, redo lsn=0/9000028
+pg-primary  | 2026-12-23 11:27:36.095 CET [1] @ LOG:  database system is ready to accept connections
+pg-primary  | 2026-12-23 11:27:36.219 CET [69] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:36.219 CET [69] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:36.219 CET [69] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:36.221 CET [69] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.002 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:36.469 CET [76] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:36.470 CET [76] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:36.470 CET [76] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:36.472 CET [1] @ LOG:  received SIGHUP, reloading configuration files
+pg-primary  | 2026-12-23 11:27:36.472 CET [1] @ LOG:  parameter "restore_command" removed from configuration file, reset to default
+pg-primary  | 2026-12-23 11:27:36.473 CET [76] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.003 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:36.641 CET [83] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:36.642 CET [83] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:36.642 CET [83] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:36.852 CET [83] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.210 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:37.046 CET [90] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:37.046 CET [90] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:37.046 CET [90] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+s3-offsite  | I1223 10:26:59.883023 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:26:59.883353 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:26:59.883376 filer_server.go:693 172.18.0.3:8888 embedded master minted a fresh topology id; shortening the empty-scan confirm
+s3-offsite  | I1223 10:27:00.884241 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:27:01.885372 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:27:02.886432 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:27:03.887536 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:27:03.887755 master_client.go:27 the cluster has 0 filers
+s3-offsite  | I1223 10:27:03.887844 master_grpc_server.go:1047 + client .filer@172.18.0.3:8888.18888
+s3-offsite  | I1223 10:27:03.888007 masterclient.go:741 + s3@172.18.0.3:18333 noticed .filer 172.18.0.3:8888.18888
+s3-offsite  | I1223 10:27:03.888107 masterclient.go:741 + filer@172.18.0.3:8888 noticed .filer 172.18.0.3:8888.18888
+s3-offsite  | I1223 10:27:03.888206 masterclient.go:741 + filer@172.18.0.3:8888 noticed .filer 172.18.0.3:8888.18888
+s3-offsite  | I1223 10:27:03.888118 masterclient.go:741 + master@172.18.0.3:9333 noticed .filer 172.18.0.3:8888.18888
+s3-offsite  | I1223 10:27:04.888576 lock_ring_manager.go:158 LockRing: broadcasting ring update for group "" version 1798021624888550661: [172.18.0.3:8888.18888]
+s3-offsite  | I1223 10:27:04.888811 masterclient.go:756 LockRing: s3@172.18.0.3:18333 received ring update v1798021624888550661: [172.18.0.3:8888.18888]
+pg-primary  | 2026-12-23 11:27:37.190 CET [90] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.144 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:37.357 CET [97] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:37.358 CET [97] anna_rej@przychodnia LOG:  connection authenticated: user="anna_rej" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:37.358 CET [97] anna_rej@przychodnia LOG:  connection authorized: user=anna_rej database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:37.367 CET [97] anna_rej@przychodnia LOG:  disconnection: session time: 0:00:00.009 user=anna_rej database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:37.529 CET [104] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:37.529 CET [104] dr_kowalski@przychodnia LOG:  connection authenticated: user="dr_kowalski" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:37.529 CET [104] dr_kowalski@przychodnia LOG:  connection authorized: user=dr_kowalski database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:37.726 CET [104] dr_kowalski@przychodnia LOG:  disconnection: session time: 0:00:00.198 user=dr_kowalski database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:37.893 CET [111] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:37.894 CET [111] jan_kierownik@przychodnia LOG:  connection authenticated: user="jan_kierownik" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:37.894 CET [111] jan_kierownik@przychodnia LOG:  connection authorized: user=jan_kierownik database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:37.902 CET [111] jan_kierownik@przychodnia LOG:  disconnection: session time: 0:00:00.009 user=jan_kierownik database=przychodnia host=[local]
+s3-offsite  | I1223 10:27:04.888831 masterclient.go:756 LockRing: filer@172.18.0.3:8888 received ring update v1798021624888550661: [172.18.0.3:8888.18888]
+s3-offsite  | I1223 10:27:04.888842 filer.go:377 LockRing: applying master ring update v1798021624888550661: [172.18.0.3:8888]
+s3-offsite  | I1223 10:27:21.487255 master_grpc_server_volume.go:225 volume grow &{Option:{"collection":"przychodnia","replication":{},"ttl":{"Count":0,"Unit":0},"version":3} Count:0 Force:false Reason:grpc assign}
+s3-offsite  | I1223 10:27:21.491454 store.go:492 In dir /data (disk ID 0) adds volume:1 collection:przychodnia replicaPlacement:000 ttl:
+s3-offsite  | I1223 10:27:21.492580 store.go:497 add volume 1 on disk ID 0
+s3-offsite  | I1223 10:27:21.492745 volume_grpc_client_to_master.go:721 volume server 172.18.0.3:8080 adds volume 1
+s3-offsite  | I1223 10:27:21.493119 volume_growth.go:502 Created Volume 1 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.493139 volume_growth.go:515 Registered Volume 1 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.494973 store.go:492 In dir /data (disk ID 0) adds volume:2 collection:przychodnia replicaPlacement:000 ttl:
+s3-offsite  | I1223 10:27:21.495766 store.go:497 add volume 2 on disk ID 0
+s3-offsite  | I1223 10:27:21.495840 volume_grpc_client_to_master.go:721 volume server 172.18.0.3:8080 adds volume 2
+s3-offsite  | I1223 10:27:21.495876 volume_growth.go:502 Created Volume 2 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.495901 volume_growth.go:515 Registered Volume 2 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+pg-primary  | 2026-12-23 11:27:38.066 CET [118] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:38.067 CET [118] ewa_audytor@przychodnia LOG:  connection authenticated: user="ewa_audytor" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:38.067 CET [118] ewa_audytor@przychodnia LOG:  connection authorized: user=ewa_audytor database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:38.070 CET [118] ewa_audytor@przychodnia LOG:  disconnection: session time: 0:00:00.004 user=ewa_audytor database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:38.232 CET [125] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:38.232 CET [125] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:38.232 CET [125] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:38.249 CET [125] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.017 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:38.415 CET [132] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:38.416 CET [132] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:38.416 CET [132] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:38.418 CET [132] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.002 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:40.916 CET [140] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:40.917 CET [140] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:40.917 CET [140] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=pg_isready
+pg-primary  | 2026-12-23 11:27:40.918 CET [140] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.001 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:41.333 CET [141] [unknown]@[unknown] LOG:  connection received: host=172.18.0.4 port=47534
+pg-primary  | 2026-12-23 11:27:41.339 CET [141] backup_user@[unknown] LOG:  connection authenticated: identity="backup_user" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:5)
+pg-primary  | 2026-12-23 11:27:41.339 CET [141] backup_user@[unknown] LOG:  replication connection authorized: user=backup_user application_name=pg_basebackup
+pg-primary  | 2026-12-23 11:27:41.350 CET [29] @ LOG:  checkpoint starting: immediate force wait
+pg-primary  | 2026-12-23 11:27:41.356 CET [29] @ LOG:  checkpoint complete: wrote 567 buffers (1.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.001 s, total=0.007 s; sync files=27, longest=0.001 s, average=0.001 s; distance=16384 kB, estimate=45875 kB; lsn=0/A000080, redo lsn=0/A000028
+pg-primary  | 2026-12-23 11:27:41.374 CET [144] [unknown]@[unknown] LOG:  connection received: host=172.18.0.4 port=47550
+pg-primary  | 2026-12-23 11:27:41.379 CET [144] backup_user@[unknown] LOG:  connection authenticated: identity="backup_user" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:5)
+pg-primary  | 2026-12-23 11:27:41.379 CET [144] backup_user@[unknown] LOG:  replication connection authorized: user=backup_user application_name=pg_basebackup
+pg-primary  | 2026-12-23 11:27:41.490 CET [141] backup_user@[unknown] LOG:  disconnection: session time: 0:00:00.156 user=backup_user database= host=172.18.0.4 port=47534
+pg-primary  | 2026-12-23 11:27:41.491 CET [144] backup_user@[unknown] LOG:  disconnection: session time: 0:00:00.117 user=backup_user database= host=172.18.0.4 port=47550
+pg-primary  | 2026-12-23 11:27:42.979 CET [155] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:42.980 CET [155] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:42.980 CET [155] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:42.982 CET [155] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.002 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:43.143 CET [162] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:43.144 CET [162] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:43.144 CET [162] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:43.156 CET [162] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.013 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:43.321 CET [171] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:43.322 CET [171] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:43.322 CET [171] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:43.324 CET [171] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.002 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:43.485 CET [178] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:43.485 CET [178] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:43.485 CET [178] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=psql
+pg-primary  | 2026-12-23 11:27:43.487 CET [178] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.002 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:45.987 CET [186] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:45.988 CET [186] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:45.988 CET [186] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=pg_isready
+s3-offsite  | I1223 10:27:21.497771 store.go:492 In dir /data (disk ID 0) adds volume:3 collection:przychodnia replicaPlacement:000 ttl:
+s3-offsite  | I1223 10:27:21.498638 store.go:497 add volume 3 on disk ID 0
+s3-offsite  | I1223 10:27:21.498696 volume_grpc_client_to_master.go:721 volume server 172.18.0.3:8080 adds volume 3
+s3-offsite  | I1223 10:27:21.498789 volume_growth.go:502 Created Volume 3 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.498869 volume_growth.go:515 Registered Volume 3 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.500864 store.go:492 In dir /data (disk ID 0) adds volume:4 collection:przychodnia replicaPlacement:000 ttl:
+s3-offsite  | I1223 10:27:21.501792 store.go:497 add volume 4 on disk ID 0
+s3-offsite  | I1223 10:27:21.501896 volume_grpc_client_to_master.go:721 volume server 172.18.0.3:8080 adds volume 4
+s3-offsite  | I1223 10:27:21.501899 volume_growth.go:502 Created Volume 4 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.501926 volume_growth.go:515 Registered Volume 4 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.503948 store.go:492 In dir /data (disk ID 0) adds volume:5 collection:przychodnia replicaPlacement:000 ttl:
+s3-offsite  | I1223 10:27:21.504974 store.go:497 add volume 5 on disk ID 0
+s3-offsite  | I1223 10:27:21.505029 volume_grpc_client_to_master.go:721 volume server 172.18.0.3:8080 adds volume 5
+s3-offsite  | I1223 10:27:21.505182 volume_growth.go:502 Created Volume 5 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.505268 volume_growth.go:515 Registered Volume 5 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.507639 store.go:492 In dir /data (disk ID 0) adds volume:6 collection:przychodnia replicaPlacement:000 ttl:
+s3-offsite  | I1223 10:27:21.508531 store.go:497 add volume 6 on disk ID 0
+s3-offsite  | I1223 10:27:21.508588 volume_grpc_client_to_master.go:721 volume server 172.18.0.3:8080 adds volume 6
+s3-offsite  | I1223 10:27:21.508669 volume_growth.go:502 Created Volume 6 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.508691 volume_growth.go:515 Registered Volume 6 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.510637 store.go:492 In dir /data (disk ID 0) adds volume:7 collection:przychodnia replicaPlacement:000 ttl:
+s3-offsite  | I1223 10:27:21.511648 store.go:497 add volume 7 on disk ID 0
+s3-offsite  | I1223 10:27:21.511708 volume_grpc_client_to_master.go:721 volume server 172.18.0.3:8080 adds volume 7
+s3-offsite  | I1223 10:27:21.511783 volume_growth.go:502 Created Volume 7 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:21.511803 volume_growth.go:515 Registered Volume 7 on topo:DefaultDataCenter:DefaultRack:172.18.0.3:8080
+s3-offsite  | I1223 10:27:34.889265 lock_ring_manager.go:158 LockRing: broadcasting ring update for group "" version 1798021654889247522: [172.18.0.3:8888.18888]
+s3-offsite  | I1223 10:27:34.889480 masterclient.go:756 LockRing: filer@172.18.0.3:8888 received ring update v1798021654889247522: [172.18.0.3:8888.18888]
+s3-offsite  | I1223 10:27:34.889500 filer.go:377 LockRing: applying master ring update v1798021654889247522: [172.18.0.3:8888]
+s3-offsite  | I1223 10:27:34.889487 masterclient.go:756 LockRing: s3@172.18.0.3:18333 received ring update v1798021654889247522: [172.18.0.3:8888.18888]
+pg-primary  | 2026-12-23 11:27:45.989 CET [186] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.002 user=postgres database=przychodnia host=[local]
+pg-primary  | 2026-12-23 11:27:51.064 CET [194] [unknown]@[unknown] LOG:  connection received: host=[local]
+pg-primary  | 2026-12-23 11:27:51.065 CET [194] postgres@przychodnia LOG:  connection authenticated: user="postgres" method=trust (/etc/postgresql/pg_hba.conf:3)
+pg-primary  | 2026-12-23 11:27:51.065 CET [194] postgres@przychodnia LOG:  connection authorized: user=postgres database=przychodnia application_name=pg_isready
+pg-primary  | 2026-12-23 11:27:51.066 CET [194] postgres@przychodnia LOG:  disconnection: session time: 0:00:00.001 user=postgres database=przychodnia host=[local]
+s3-offsite  | I1223 10:27:36.858272 lock_client.go:341 Lock owner changed from  to 172.18.0.3:8888.18888-s3-metrics

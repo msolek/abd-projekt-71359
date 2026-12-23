@@ -1,0 +1,10 @@
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+PASS: poprawne odtworzenie i zachowanie nowych wizyt
+PASS: brak przywróconego wiersza
+PASS: zmiana treści przywróconego wiersza (także NULL)
+PASS: utrata nowej wizyty
+PASS: zmiana treści nowej wizyty
+PASS: niepełny wzorzec PITR
+PASS: brak usuniętych wizyt
+PASS: brak wzorca nowych wizyt
+Wynik: 8/8 testów asercji PITR OK

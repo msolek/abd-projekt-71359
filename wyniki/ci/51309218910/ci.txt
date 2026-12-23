@@ -1,0 +1,3 @@
+repo=msolek/abd-projekt-71359
+commit=820b635271b2bb6e39030c823c51ee56077a4908
+run=https://github.com/msolek/abd-projekt-71359/actions/runs/51309218910
